@@ -1,0 +1,15 @@
+{
+  "background_color": "#ffffff",
+  "dir": "auto",
+  "display": "standalone",
+  "name": "Dompetku-Finance",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Dompetku",
+  "start_url": "/https://rallyvito.github.io/dompetku-finance/",
+  "theme_color": "#ffffff",
+  "id": "com.dompetku.finance",
+  "display_override": [
+    "window-controls-overlay"
+  ]
+}
