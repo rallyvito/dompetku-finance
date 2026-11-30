@@ -1,15 +1,36 @@
 {
-  "background_color": "#ffffff",
-  "dir": "auto",
+  "name": "DompetKu Finance",
+  "short_name": "DompetKu",
+  "id": "/dompetku-finance/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "name": "Dompetku-Finance",
-  "orientation": "any",
-  "scope": "/",
-  "short_name": "Dompetku",
-  "start_url": "/https://rallyvito.github.io/dompetku-finance/",
-  "theme_color": "#ffffff",
-  "id": "com.dompetku.finance",
   "display_override": [
     "window-controls-overlay"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "dir": "auto",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
