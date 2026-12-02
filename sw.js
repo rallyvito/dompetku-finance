@@ -1,11 +1,13 @@
-// Nama cache aplikasi DompetKu. Ubah versi (misal v2) jika Anda mengupdate aset statis.
-const CACHE_NAME = 'dompetku-pwa-v1';
+// Nama cache aplikasi DompetKu. Naikkan versi (misal v3) setiap kali rilis update.
+const CACHE_NAME = 'dompetku-pwa-v2';
 
-// Daftar aset relatif agar tetap aman baik di root domain maupun sub-folder GitHub Pages
+// Daftar aset inti agar tetap aman di root domain maupun sub-folder GitHub Pages
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 // Tahap Install: simpan aset inti ke dalam cache browser
@@ -20,7 +22,7 @@ self.addEventListener('install', (event) => {
       }
     })()
   );
-  // Aktifkan service worker baru lebih cepat tanpa menunggu tab lama ditutup
+  // Aktifkan service worker baru lebih cepat
   self.skipWaiting();
 });
 
@@ -43,19 +45,49 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Tahap Fetch: strategi cache-first untuk aset lokal & fallback ke index.html untuk navigasi halaman
+// Tahap Fetch
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Abaikan request selain GET
   if (request.method !== 'GET') {
     return;
   }
 
   const requestUrl = new URL(request.url);
 
-  // Tangani request yang berasal dari origin yang sama (index.html, manifest.json, ikon, dll.)
   if (requestUrl.origin === self.location.origin) {
+    const isHtmlPage =
+      request.mode === 'navigate' ||
+      requestUrl.pathname.endsWith('/') ||
+      requestUrl.pathname.endsWith('/index.html');
+
+    // Network-first untuk halaman/index.html agar update langsung muncul saat online
+    if (isHtmlPage) {
+      event.respondWith(
+        (async () => {
+          try {
+            const networkResponse = await fetch(request, { cache: 'no-store' });
+            if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+              const cache = await caches.open(CACHE_NAME);
+              cache.put(request, networkResponse.clone());
+            }
+            return networkResponse;
+          } catch (err) {
+            const cachedPage =
+              (await caches.match(request)) ||
+              (await caches.match('./index.html')) ||
+              (await caches.match('./'));
+            if (cachedPage) {
+              return cachedPage;
+            }
+            throw err;
+          }
+        })()
+      );
+      return;
+    }
+
+    // Cache-first untuk aset statis lokal (ikon, manifest, dll.)
     event.respondWith(
       (async () => {
         try {
@@ -65,8 +97,6 @@ self.addEventListener('fetch', (event) => {
           }
 
           const networkResponse = await fetch(request);
-
-          // Simpan salinan response valid ke cache
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
             const cache = await caches.open(CACHE_NAME);
             cache.put(request, networkResponse.clone());
@@ -74,13 +104,6 @@ self.addEventListener('fetch', (event) => {
 
           return networkResponse;
         } catch (err) {
-          // Jika navigasi halaman gagal karena offline, kembalikan index.html dari cache
-          if (request.mode === 'navigate') {
-            const fallbackPage = await caches.match('./index.html') || await caches.match('./');
-            if (fallbackPage) {
-              return fallbackPage;
-            }
-          }
           throw err;
         }
       })()
@@ -88,8 +111,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Untuk aset pihak ketiga (seperti Tailwind CSS, Google Fonts, atau Font Awesome):
-  // Coba ambil dari jaringan, lalu simpan/fallback ke cache jika tersedia
+  // Untuk aset pihak ketiga: utamakan jaringan, fallback ke cache jika offline
   event.respondWith(
     (async () => {
       try {
